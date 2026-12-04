@@ -5,7 +5,7 @@ import { ProductCard } from "./product-card";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "产品列表",
+  title: "product list",
   description: "Server-rendered caps catalog powered by Next.js 15 RSC.",
 };
 

@@ -1,6 +1,6 @@
 # Caps Demo
 
-一个最小化的帽子产品目录 Demo，重点演示 Next.js 15 App Router 下的 **SSR + RSC** 和 axios 服务端封装。
+产品目录 Demo，重点演示 Next.js 15 App Router 下的 **SSR + RSC** 和 axios 服务端封装。
 
 ## 技术栈
 
