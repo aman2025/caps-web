@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   description: "A server-rendered cap catalog built with Next.js 15 and RSC.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#12100e",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -16,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-dvh bg-[#f7f4ee] text-stone-900 antialiased">
+      <body className="min-h-dvh bg-[#12100e] text-stone-100 antialiased">
         {children}
       </body>
     </html>
