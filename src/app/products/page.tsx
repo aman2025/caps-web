@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getProducts } from "@/lib/api/products";
-import { ProductCard } from "./product-card";
+import { parsePage } from "@/lib/pagination";
+import { ProductPagination } from "./product-pagination";
+import { ProductTable } from "./product-table";
 
 export const dynamic = "force-dynamic";
 
@@ -9,12 +11,21 @@ export const metadata = {
   description: "Server-rendered caps catalog powered by Next.js 15 RSC.",
 };
 
-export default async function ProductsPage() {
-  const { list, pagination } = await getProducts();
+// 每页 2 条，方便用现有的 3 条数据验证翻页
+const PAGE_SIZE = 2;
+
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const { list, pagination } = await getProducts({ page, pageSize: PAGE_SIZE });
   const renderedAt = new Date().toLocaleTimeString("en-GB", { hour12: false });
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12 sm:py-16">
+    <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
       <header className="border-b border-stone-800 pb-8">
         <div className="flex items-center justify-between gap-4">
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-stone-500">
@@ -36,19 +47,10 @@ export default async function ProductsPage() {
         </p>
       </header>
 
-      {list.length === 0 ? (
-        <p className="py-16 text-sm text-stone-400">No products found.</p>
-      ) : (
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-          {list.map((product, index) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              index={index}
-            />
-          ))}
-        </ul>
-      )}
+      <div className="mt-8">
+        <ProductTable list={list} />
+        <ProductPagination pagination={pagination} />
+      </div>
 
       <footer className="mt-12 flex items-center justify-between border-t border-stone-800 pt-6 font-mono text-xs text-stone-500">
         <span>Server-rendered at {renderedAt}</span>

@@ -2,8 +2,7 @@ import axios, { AxiosError, type AxiosRequestConfig } from "axios";
 import type { ApiEnvelope } from "./types";
 
 const API_BASE_URL =
-  process.env.API_BASE_URL ??
-  "https://mockapi.eolink.com/HPKB8CC482b3db494a5e9db11b530faba36cb48bb8b25b4/api";
+  process.env.API_BASE_URL ?? "http://localhost:3001/api";
 
 export class ApiError extends Error {
   constructor(
