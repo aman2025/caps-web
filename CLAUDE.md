@@ -30,12 +30,20 @@ Caps Demo 前端（caps-web）：产品目录 Demo，重点演示 Next.js 15 App
 | `.` | caps-demo 根目录 | 只放根级 README 和 `.gitignore`，无代码 | — |
 | `../api` | caps-api 后端 API | Elysia + Prisma 7 + PostgreSQL，Bun 启动 | `3001`（`PORT` 可覆盖） |
 | `../web` | 本项目 | Next.js 15 + React 19 + Tailwind 4 | `3000` |
+| `../admin` | caps-admin 后台管理端 | Bun 1.4.5 + React 19 + Tailwind CSS 4 + axios | `3002` |
 
-`../admin` 是后台管理端占位目录，尚未初始化，规划技术栈为 Bun 1.4.5 + TypeScript 7 + React + shadcn/ui + Tailwind CSS + axios。
+`../admin` 是后台管理端（商品列表/新增/修改/删除），UI 组件全部手写，不引入 UI 库；它通过自己的 Bun 服务把 `/api/*` 反向代理到 `http://localhost:3001/api/*`，与本项目一样只调后端 API，不互相依赖。
 
 后端路由前缀是 `/api`：`/api/products`（分页列表，query 为 `page` / `pageSize`，默认每页 10）、`/api/products/:slug`（详情）、`/api/admin/products`（管理端列表，与公开路由共用 service）。后端本地起库流程：`bunx --bun prisma migrate dev` → `bun run db:generate` → `bunx --bun prisma db seed` → `bun run dev`。
 
 本项目在 `.env.local` 里用 `API_BASE_URL=http://localhost:3001/api` 指向后端。
+
+### 跨服务边界
+
+- **不要修改 `../api/` 和 `../admin/` 里的代码**，那是独立仓库。需要它们配合时，把需求描述清楚交给用户，不要自己动手改。
+- 本服务需要其他服务提供：
+  - `../api/`：`GET /api/products`（分页列表，query 为 `page` / `pageSize`，默认每页 10）和 `GET /api/products/:slug`（详情）；响应结构固定为 `{ code, message, data }`，成功时 `code` 为 `200`。
+  - `../admin/`：不提供服务依赖，两边都只调 `../api/`。
 
 ## 命令
 
@@ -67,6 +75,13 @@ npx tsc --noEmit   # 类型检查（没有 lint / test 脚本）
 - `src/types/global.d.ts` 声明 `*.css` 模块：TypeScript 6 默认校验副作用导入，而 Next 15 只为 `*.module.css` 提供声明。
 - Tailwind 4 只通过 `@tailwindcss/postcss` 编译，`globals.css` 里 `@import "tailwindcss"`，没有 tailwind 配置文件。
 - 主题色是深色 stone 调色板，底色 `#12100e`（见 `layout.tsx` 和 `globals.css`）。
+
+## 数据库
+
+- 可以用 postgres MCP 连接数据库做**只读**验证（查表结构、比对数据、核对字段），连接串：
+  `postgresql://postgres:ZR2008@192.168.2.5:5432/caps?schema=public`
+- **不要用 MCP 新增、修改或删除数据库里的任何数据。**
+- 所有数据库变更（建表、加字段、改约束、灌种子数据）都归 `../api/` 用 Prisma 命令完成，必须留下迁移文件和记录（`bunx --bun prisma migrate dev` + `bun run db:generate`）。**禁止 `prisma db push`**（不产生迁移记录，无法追踪和回滚），也不要手写 SQL 直连改库。
 
 ## 约定
 
